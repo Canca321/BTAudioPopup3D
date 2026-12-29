@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FreeBuds 3D Popup</title>
+  <link rel="stylesheet" href="./popup.css">
+</head>
+<body>
+  <main id="card" class="card resting">
+    <div id="bg-image-layer"></div>
+    <div class="ambient-glow"></div>
+    <div id="particles-layer"></div>
+    <button id="btn-close" aria-label="关闭弹窗">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+    <section id="stage" class="stage" aria-label="展示动画，单击打开，双击重播">
+      <div id="classic">
+        <img id="classic-still" alt="FreeBuds 7i 耳机与充电盒" src="./earbuds.webp">
+        <video id="classic-clip" muted playsinline preload="auto" src="./earbuds.webm" aria-hidden="true"></video>
+      </div>
+      <div id="poster" class="hidden" aria-hidden="true">
+        <svg viewBox="0 0 330 228" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="shell" x1="0" y1="0" x2=".3" y2="1">
+    <stop stop-color="white" stop-opacity=".87"/><stop offset=".14" stop-color="white" stop-opacity=".2"/>
+    <stop offset=".49" stop-color="#e3e8f2" stop-opacity=".1"/><stop offset=".9" stop-color="#6079a2" stop-opacity=".4"/><stop offset="1" stop-color="white" stop-opacity=".4"/>
+  </linearGradient>
+  <linearGradient id="stem"><stop stop-color="#536481" stop-opacity=".34"/><stop offset=".3" stop-color="white" stop-opacity=".22"/><stop offset=".58" stop-color="white" stop-opacity=".65"/><stop offset="1" stop-color="#495873" stop-opacity=".54"/></linearGradient>
+  <radialGradient id="shade" cx=".42" cy=".28" r=".74"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".4" stop-color="#eaf0ff" stop-opacity=".14"/><stop offset=".86" stop-color="#455674" stop-opacity=".53"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></radialGradient>
+  <radialGradient id="ground"><stop stop-color="#2b466a" stop-opacity=".34"/><stop offset="1" stop-color="#3d6695" stop-opacity="0"/></radialGradient>
+  <path id="base" d="M82 136 Q81 119 98 113 H232 Q248 117 248 136 C247 184 215 204 165 204 S83 184 82 136"/>
+  <path id="stick" d="M-9 0 Q-7 21 -7 45 C-7 54 6 54 6 45 L10 0Z"/>
+  <g id="bud">
+   <ellipse fill="var(--bud)" cx="23" cy="-2" rx="14" ry="12"/><ellipse fill="url(#shade)" cx="23" cy="-2" rx="14" ry="12"/>
+   <ellipse fill="#181f2b" cx="35" cy="-2" rx="2.8" ry="6"/>
+   <ellipse fill="var(--bud)" cx="6" cy="-4" rx="21" ry="20"/><ellipse fill="url(#shade)" cx="6" cy="-4" rx="21" ry="20"/>
+   <use href="#stick" fill="var(--bud)"/><use href="#stick" fill="url(#stem)"/>
+   <rect x="-4" y="-13" rx="2.7" width="5.4" height="13" fill="#141c2c" transform="rotate(10)"/><circle cx="0" cy="42" r="1.8" fill="#374765"/>
+   <rect x="-5" y="48" width="9" height="2" rx="1" fill="#8b99a9"/>
+  </g>
+ </defs>
+ <ellipse cx="165" cy="206" rx="96" ry="13" fill="url(#ground)"/>
+ <g id="poster-lid">
+  <rect x="84" y="60" width="162" height="69" rx="34.5" fill="var(--case)"/>
+  <rect x="84" y="60" width="162" height="69" rx="34.5" fill="url(#shell)"/>
+  <rect x="91" y="68" width="148" height="54" rx="27" fill="url(#shade)" opacity=".68"/>
+  <ellipse cx="133" cy="91" rx="23" ry="15" fill="url(#ground)"/><ellipse cx="197" cy="91" rx="23" ry="15" fill="url(#ground)"/>
+ </g>
+ <use href="#base" fill="var(--case)"/><use href="#base" fill="url(#shell)"/>
+ <ellipse cx="165" cy="123" rx="80" ry="18.5" fill="var(--case)"/>
+ <ellipse cx="165" cy="123" rx="78" ry="16" fill="url(#shade)" opacity=".68"/>
+ <ellipse cx="127" cy="121" rx="18" ry="9" fill="url(#ground)"/><ellipse cx="203" cy="121" rx="18" ry="9" fill="url(#ground)"/>
+ <g id="poster-left"><use href="#bud" transform="translate(108 41) rotate(-15)"/></g>
+ <g id="poster-right"><use href="#bud" transform="translate(222 41) scale(-1 1) rotate(-15)"/></g>
+ <text x="165" y="159" fill="#778194" font-family="sans-serif" font-weight="600" font-size="8" letter-spacing="1.8" text-anchor="middle">HUAWEI</text>
+ <circle cx="165" cy="170" r="2.4" fill="var(--led,#1ccc7b)"/>
+</svg>
+
+      </div>
+      <div id="canvas-host"></div>
+      <div id="media-host" class="hidden"></div>
+    </section>
+
+    <div id="readout" aria-hidden="true" inert>
+      <h1><button type="button" id="open-device" aria-label="查看耳机详情">
+        <span id="device-name">FreeBuds 7i</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+      </button></h1>
+      <section class="batteries" aria-label="剩余电量" aria-live="polite">
+        <div class="battery" id="battery-left" role="img" hidden>
+          <span class="bat-badge" aria-hidden="true">L</span>
+          <span class="bat-col">
+            <span class="bat-cell" aria-hidden="true">
+              <span class="meter"><i id="fill-left"></i></span>
+              <svg class="bolt" viewBox="0 0 12 16"><path d="M7.7 0 1 9h4l-1 7 7-10H7Z"/></svg>
+            </span>
+            <span class="value" id="val-left"></span>
+          </span>
+        </div>
+        <div class="battery" id="battery-right" role="img" hidden>
+          <span class="bat-badge" aria-hidden="true">R</span>
+          <span class="bat-col">
+            <span class="bat-cell" aria-hidden="true">
+              <span class="meter"><i id="fill-right"></i></span>
+              <svg class="bolt" viewBox="0 0 12 16"><path d="M7.7 0 1 9h4l-1 7 7-10H7Z"/></svg>
+            </span>
+            <span class="value" id="val-right"></span>
+          </span>
+        </div>
+        <div class="battery" id="battery-buds" role="img" hidden>
+          <span class="bat-badge lr" aria-hidden="true">L/R</span>
+          <span class="bat-col">
+            <span class="bat-cell" aria-hidden="true">
+              <span class="meter"><i id="fill-buds"></i></span>
+              <svg class="bolt" viewBox="0 0 12 16"><path d="M7.7 0 1 9h4l-1 7 7-10H7Z"/></svg>
+            </span>
+            <span class="value" id="val-buds"></span>
+          </span>
+        </div>
+        <div class="battery" id="battery-case" role="img" hidden>
+          <span class="bat-badge case-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M1.95 10.4A10.2 10.2 0 0 1 22.05 10.4ZM22.2 12A10.2 10.2 0 0 1 1.8 12H8.7C9.3 13.3 10.5 13.9 12 13.9S14.7 13.3 15.3 12Z"/></svg>
+          </span>
+          <span class="bat-col">
+            <span class="bat-cell" aria-hidden="true">
+              <span class="meter"><i id="fill-case"></i></span>
+              <svg class="bolt" viewBox="0 0 12 16"><path d="M7.7 0 1 9h4l-1 7 7-10H7Z"/></svg>
+            </span>
+            <span class="value" id="val-case"></span>
+          </span>
+        </div>
+        <div class="sync-status" id="sync-status"></div>
+      </section>
+    </div>
+    <div id="notice" role="status"></div>
+  </main>
+  <script type="module" src="./popup.js"></script>
+</body>
+</html>

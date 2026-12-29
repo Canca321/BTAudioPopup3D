@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# PyInstaller build outputs
+build/
+dist/
+*.zip
+
+# Local runtime state & user personalizations
+config.json
+config.json.tmp
+custom-animation.dat
+.running_port
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

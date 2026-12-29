@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreeBuds · 耳机与弹窗</title>
+  <link rel="stylesheet" href="./settings.css" />
+  <link rel="stylesheet" href="./device.css" />
+</head>
+<body>
+  <div class="studio">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 6 0 0 0 16 0V9a8 6 0 0 0-16 0z M4 10h16 M11 14h2"/></svg></div>
+        <div>
+          <div class="brand-title">FreeBuds 3D</div>
+          <div class="brand-sub">耳机与弹窗</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="设置分类">
+        <button class="nav-item" data-tab="device"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 6 0 0 0 16 0V9a8 6 0 0 0-16 0z M4 10h16 M11 14h2"/></svg>耳机详情</button>
+        <button class="nav-item active" data-tab="motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5M3 12h3m-2 7h5m4-14 7 5q3 2 0 4l-7 5q-3 2-3-2V7q0-4 3-2Z"/></svg>弹窗动效</button>
+        <button class="nav-item" data-tab="themes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c4 0-1-6 4-6h2c5 0 4-12-6-12ZM7 12h.5M9 8h.5m4-.5h.5m2.5 3h.5"/></svg>主题与背景</button>
+        <button class="nav-item" data-tab="hardware"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3a4 4 0 0 0-2 7.5V19a1.5 1.5 0 0 0 3 0v-8a4 4 0 0 0-1-8Zm10 0a4 4 0 0 1 2 7.5V19a1.5 1.5 0 0 1-3 0v-8a4 4 0 0 1 1-8Z"/></svg>耳机外观</button>
+        <button class="nav-item" data-tab="popup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7q0-3 3-3h12q3 0 3 3v9q0 3-3 3H6q-3 0-3-3zM13 12h4v3h-4Z"/></svg>位置与交互</button>
+        <button class="nav-item" data-tab="triggers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 13 12-6 4V2l6 4L5 18"/></svg>蓝牙与开盖</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div id="live-rpc-pill" class="live-pill">正在读取设备</div>
+        <button id="btn-preview-now" class="primary-btn full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 20 12 8 20Z"/></svg>预览弹窗</button>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <main class="content">
+      <section class="tab-panel" id="tab-device">
+        <div class="panel-head">
+          <h2>耳机详情</h2>
+          <button id="btn-system-bluetooth" class="secondary-btn">Windows 蓝牙设置</button>
+        </div>
+        <div class="device-pane" id="device-pane">
+          <div class="device-box device-hero">
+            <div class="device-identity">
+              <div>
+                <h3 id="detail-name">FreeBuds 7i</h3>
+                <p id="detail-status" role="status">正在读取耳机状态</p>
+              </div>
+              <img id="detail-pic" src="./earbuds.webp" alt="" draggable="false">
+            </div>
+            <p id="battery-status" hidden></p>
+            <div class="device-powers" aria-label="设备电量">
+              <div><span id="label-left">左耳</span><strong id="power-left">—</strong><i><b id="level-left"></b></i></div>
+              <div><span id="label-right">右耳</span><strong id="power-right">—</strong><i><b id="level-right"></b></i></div>
+              <div><span id="label-case">充电盒</span><strong id="power-case">—</strong><i><b id="level-case"></b></i></div>
+            </div>
+          </div>
+          <div class="device-box">
+            <div class="device-row">
+              <h3>噪声控制</h3>
+              <span id="noise-note" role="status"></span>
+            </div>
+            <div id="noise" role="group" aria-label="噪声控制">
+              <button id="mode-cancellation" data-val="cancellation" disabled>
+                <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 14h3l2-7 4 14 3-17 3 20 4-14 2 4h3M4 24 24 4"/></svg>降噪
+              </button>
+              <button id="mode-normal" data-val="normal" disabled>
+                <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10"/><path d="m7 21 14-14"/></svg>关闭
+              </button>
+              <button id="mode-awareness" data-val="awareness" disabled>
+                <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 5v18M10 9v10M18 9v10M6 12v4M22 12v4M3 6q-5 8 0 16M25 6q5 8 0 16"/></svg>透传
+              </button>
+            </div>
+          </div>
+          <div class="device-box device-info" id="direct-info">
+            <div class="device-row">
+              <h3>连接设备</h3>
+              <button type="button" id="detail-manage">管理连接
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+              </button>
+            </div>
+            <div id="live-devices">等待耳机连接</div>
+            <div class="device-row device-firmware"><span>固件版本</span><span id="detail-firmware">—</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel active" id="tab-motion">
+        <div class="panel-head">
+          <h2>弹窗动效</h2>
+          <span class="muted">更改后自动保存</span>
+        </div>
+        <div class="section-card timing">
+          <div class="panel-head">
+            <h3>名称与电量</h3>
+            <div id="delay-choices" role="group" aria-label="显示时机">
+              <button data-ms="0">立即</button><button data-ms="1600">1.6 秒</button>
+              <button data-ms="2500">2.5 秒</button><button data-ms="3500">3.5 秒</button>
+            </div>
+          </div>
+          <div class="timing-strip" aria-hidden="true"><div></div><i></i></div>
+          <div class="time-labels"><span id="intro-time"></span><span id="data-time"></span></div>
+          <label class="slider-row">
+            <span>显示延迟</span>
+            <input type="range" min="0" max="5" step="0.1" id="info-delay">
+            <strong id="info-delay-val">1.6 秒</strong>
+          </label>
+          <label class="slider-row">
+            <span>弹窗总时长</span>
+            <input type="range" id="pop-duration" min="3" max="20" step="1">
+            <strong id="pop-duration-val">7 秒</strong>
+          </label>
+          <p class="muted" id="timing-tip"></p>
+        </div>
+        <div class="section-card">
+          <div class="panel-head"><h3>耳机展示</h3><span id="motion-current"></span></div>
+          <div id="model-motion" class="options" role="group" aria-label="耳机展示动画">
+            <button data-val="classic">7i 经典</button>
+            <button data-val="bloom">轻盈开盖</button>
+            <button data-val="spread">双耳舒展</button>
+            <button data-val="wave">依次跃出</button>
+            <button data-val="spin">旋转登场</button>
+            <button data-val="still">静态</button>
+          </div>
+          <label class="slider-row">
+            <span>动画速度</span>
+            <input type="range" id="pop-anim-speed" min="0.5" max="2" step="0.1">
+            <strong id="pop-anim-speed-val">1.0×</strong>
+          </label>
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">开盖后自动旋转</div>
+              <div class="toggle-desc">仅适用于动态 3D 模型。</div>
+            </div>
+            <input type="checkbox" id="pop-auto-rotate" class="switch">
+          </label>
+        </div>
+        <div class="section-card" id="local-section">
+          <div class="panel-head">
+            <div>
+              <h3>我的动画</h3>
+              <p class="muted">等比铺满整张卡片，可调整裁切位置。</p>
+            </div>
+            <button id="choose-media" class="secondary-btn">＋ 导入动画</button>
+            <input type="file" id="file-media" accept=".gif,.webp,.mp4,.webm" hidden>
+          </div>
+          <div id="local-info" class="hidden">
+            <span id="media-name"></span>
+            <button id="use-media" class="secondary-btn">使用</button>
+            <button id="clear-media" class="ghost-btn danger">移除</button>
+          </div>
+          <div id="media-framing" class="hidden">
+            <div class="framing">
+              <div id="crop-view" aria-hidden="true"></div><div class="crop-controls">
+                <div class="panel-head"><h3>取景预览</h3><button class="ghost-btn" id="center-focus">恢复居中</button></div>
+            <label class="slider-row">
+              <span>画面取景位置</span>
+              <input type="range" min="0" max="100" step="1" id="media-focus">
+              <strong id="media-focus-val">居中</strong>
+            </label>
+                <p class="muted" id="crop-note">拖动滑块调整取景，50% 为居中。</p>
+              </div>
+            </div>
+          </div>
+          <div class="format-note">GIF / WebP / MP4 / WebM　
+          单个文件不超过 12 MB，仅保存在本机</div>
+        </div>
+        <div class="section-card">
+          <h3>卡片进出</h3>
+          <div id="window-motion" class="options icons" role="group" aria-label="卡片进出动画">
+            <button data-val="spring"><svg viewBox="0 0 32 28"><path d="M5 14c4 0 4-11 8-11s3 7 7 7 4-3 7-3M5 19h22M9 23h14"/></svg>轻弹</button>
+<button data-val="glide"><svg viewBox="0 0 32 28"><path d="M6 4h20v10H6zM16 25V9m-5 5 5-5 5 5"/></svg>滑入</button>
+<button data-val="side"><svg viewBox="0 0 32 28"><path d="M4 5h16v18H4zM28 14H11m5-5-5 5 5 5"/></svg>侧移</button>
+<button data-val="fade"><svg viewBox="0 0 32 28"><path d="M6 7v14m5-16v18m5-19v20m5-19v18m5-16v14"/></svg>淡入</button>
+<button data-val="instant"><svg viewBox="0 0 32 28"><path d="M10 5h12q5 0 5 5v8q0 5-5 5H10q-5 0-5-5v-8q0-5 5-5Z"/></svg>无动画</button>
+          </div>
+          <label class="slider-row">
+            <span>弹窗速度</span>
+            <input type="range" id="window-speed" min="0.5" max="2" step="0.1">
+            <strong id="window-speed-val">1.0×</strong>
+          </label>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-themes">
+        <div class="panel-head">
+          <h2>主题与背景</h2>
+          <div class="head-actions">
+            <button id="btn-export-theme" class="ghost-btn">导出主题</button>
+            <button id="btn-import-theme" class="ghost-btn">导入主题</button>
+            <input id="file-import-theme" type="file" accept=".json" hidden />
+          </div>
+        </div>
+
+        <div id="theme-presets-grid" class="preset-grid"></div>
+
+        <div class="section-card">
+          <h3>自定义配色与光效</h3>
+          <div class="color-grid">
+            <label class="color-field">
+              <span>卡片背景起始色</span>
+              <input type="color" id="th-bg-start" />
+            </label>
+            <label class="color-field">
+              <span>卡片背景渐变色</span>
+              <input type="color" id="th-bg-end" />
+            </label>
+            <label class="color-field">
+              <span>强调主色</span>
+              <input type="color" id="th-accent" />
+            </label>
+            <label class="color-field">
+              <span>强调渐变辅色</span>
+              <input type="color" id="th-accent2" />
+            </label>
+            <label class="color-field">
+              <span>文字主色</span>
+              <input type="color" id="th-text" />
+            </label>
+            <label class="color-field">
+              <span>氛围光晕色</span>
+              <input type="color" id="th-glow" />
+            </label>
+          </div>
+
+          <div class="slider-row">
+            <span>氛围光晕强度</span>
+            <input type="range" id="th-glow-intensity" min="0" max="1" step="0.05" />
+            <strong id="th-glow-intensity-val">45%</strong>
+          </div>
+
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">星光粒子</div>
+              <div class="toggle-desc">在 3D 耳机背后展示轻柔流动的氛围光点</div>
+            </div>
+            <input type="checkbox" id="th-particles" class="switch" />
+          </label>
+        </div>
+
+        <div class="section-card">
+          <h3>自定义背景图</h3>
+          <div class="bg-img-bar">
+            <button id="btn-pick-bg" class="secondary-btn">选择本地图片 (PNG / JPG / WebP)</button>
+            <button id="btn-clear-bg" class="ghost-btn">清除背景图</button>
+            <input id="file-bg-image" type="file" accept="image/*" hidden />
+          </div>
+          <div class="slider-row">
+            <span>背景图透明度</span>
+            <input type="range" id="th-bg-opacity" min="0.05" max="0.85" step="0.05" />
+            <strong id="th-bg-opacity-val">28%</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 3D HARDWARE -->
+      <section class="tab-panel" id="tab-hardware">
+        <div class="panel-head">
+          <h2>耳机外观</h2><span class="muted">仅应用于 3D 模型</span>
+        </div>
+
+        <div id="hw-presets-grid" class="hw-grid"></div>
+
+        <div class="section-card">
+          <h3>自定义 3D 机身材质与配色</h3>
+          <div class="color-grid three">
+            <label class="color-field">
+              <span>充电盒颜色</span>
+              <input type="color" id="hw-case-color" />
+            </label>
+            <label class="color-field">
+              <span>耳机本体颜色</span>
+              <input type="color" id="hw-bud-color" />
+            </label>
+            <label class="color-field">
+              <span>金属装饰色</span>
+              <input type="color" id="hw-metal-color" />
+            </label>
+          </div>
+
+          <div class="seg-row">
+            <span>外壳表面质感</span>
+            <div class="seg-group" id="hw-finish-group">
+              <button class="seg-btn" data-val="glossy">高光陶瓷</button>
+              <button class="seg-btn" data-val="matte">磨砂丝绒</button>
+              <button class="seg-btn" data-val="metallic">液态金属</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- TAB 3: POPUP & INTERACTION -->
+      <section class="tab-panel" id="tab-popup">
+        <div class="panel-head">
+          <h2>弹窗位置与交互</h2>
+        </div>
+
+        <div class="section-card">
+          <h3>单击弹窗时打开</h3>
+          <div id="click-action" class="options" role="group" aria-label="单击弹窗时打开">
+            <button data-val="device" id="action-device">耳机详情</button>
+            <button data-val="bluetooth" id="action-bluetooth">Windows 蓝牙设置</button>
+          </div>
+          <p class="muted">右键打开动效设置。双击动画区域可重播，拖动 3D 模型可旋转。</p>
+        </div>
+
+        <div class="section-card">
+          <h3>合盖收起</h3>
+          <p class="muted">充电盒电量从有效变为不可用、耳机断开连接或匹配的密集广播停止时，弹窗会提前收起。其余情况按“弹窗动效”中的总时长收起。</p>
+          <h3>弹出位置</h3>
+          <div class="pos-grid" id="pop-pos-group">
+            <button class="pos-btn" data-val="bottom_right">右下角</button>
+            <button class="pos-btn" data-val="bottom_center">底部居中</button>
+            <button class="pos-btn" data-val="top_center">顶部居中</button>
+            <button class="pos-btn" data-val="bottom_left">左下角</button>
+          </div>
+
+          <button class="secondary-btn" id="go-timing">调整总时长与显示延迟 →</button>
+        </div>
+
+        <div class="section-card">
+          <h3>显示名称与系统集成</h3>
+          <div class="input-row">
+            <label for="pop-custom-name">自定义耳机显示名称（留空自动读取真实型号）</label>
+            <input type="text" id="pop-custom-name" placeholder="例如：我的 FreeBuds 7i" />
+          </div>
+
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">开机自动启动</div>
+              <div class="toggle-desc">Windows 登录后静默运行在右下角托盘，随时响应开盖</div>
+            </div>
+            <input type="checkbox" id="app-autostart" class="switch" />
+          </label>
+        </div>
+      </section>
+
+      <!-- TAB 4: TRIGGERS & BLE -->
+      <section class="tab-panel" id="tab-triggers">
+        <div class="panel-head">
+          <h2>开盖与蓝牙监听</h2>
+        </div>
+
+        <div class="section-card">
+          <div class="radar-head">
+            <div><h3>噪声控制与连接设备</h3><p class="muted">在耳机详情中查看电量、降噪模式和设备列表。</p></div>
+            <button id="go-device" class="secondary-btn">耳机详情</button>
+          </div>
+        </div>
+        <div class="section-card">
+          <div class="radar-head">
+            <div>
+              <h3>已配对的蓝牙设备</h3>
+              <p class="muted">优先显示耳机上报的分项电量。只支持系统电量时显示总电量。</p>
+            </div>
+            <button id="btn-refresh-paired" class="ghost-btn">刷新设备</button>
+          </div>
+          <div id="paired-list" class="ble-list">
+            <div class="empty-ble">正在读取系统已配对蓝牙设备…</div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3>触发规则</h3>
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">自动弹窗</div>
+              <div class="toggle-desc">关闭后仅在手动预览时显示，不会自动弹出</div>
+            </div>
+            <input type="checkbox" id="trig-enabled" class="switch" />
+          </label>
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">自动切换耳机</div>
+              <div class="toggle-desc">同时监听华为、小米及其他蓝牙音频设备，连接或开盖时自动切换弹窗（已过滤手机）</div>
+            </div>
+            <input type="checkbox" id="trig-auto-switch" class="switch" />
+          </label>
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">蓝牙连上电脑时自动弹出</div>
+              <div class="toggle-desc">收到 Windows 蓝牙连接通知时显示，无需等待电量同步</div>
+            </div>
+            <input type="checkbox" id="trig-connect" class="switch" />
+          </label>
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">已连接状态下打开充电盒时弹出</div>
+              <div class="toggle-desc">检测到充电盒电量重新上报时自动唤醒卡片</div>
+            </div>
+            <input type="checkbox" id="trig-case-wake" class="switch" />
+          </label>
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">监听附近的蓝牙低功耗广播</div>
+              <div class="toggle-desc">可提前识别耳机。若广播没有名称且地址不同，请在下方绑定。</div>
+            </div>
+            <input type="checkbox" id="trig-ble" class="switch" />
+          </label>
+
+          <div class="slider-row">
+            <span>蓝牙信号阈值</span>
+            <input type="range" id="trig-rssi" min="-85" max="-45" step="1" />
+            <strong id="trig-rssi-val">-68 dBm</strong>
+          </div>
+          <div class="slider-row">
+            <span>再次弹出间隔</span>
+            <input type="range" id="trig-cooldown" min="4" max="30" step="1" />
+            <strong id="trig-cooldown-val">10 秒</strong>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="radar-head">
+            <div>
+              <h3>附近的开盖信号</h3>
+              <p class="muted">把华为或小米耳机靠近电脑并<strong>打开盒盖</strong>，小米耳机将直接解析分耳/充电盒电量；也可点击“绑定”以防止附近设备误触发。</p>
+            </div>
+            <button id="btn-refresh-ble" class="ghost-btn">刷新雷达</button>
+          </div>
+
+          <div id="bound-banner" class="bound-banner hidden">
+            <span id="bound-text">已绑定信号</span>
+            <button id="btn-unbind-ble" class="ghost-btn danger">解除绑定</button>
+          </div>
+
+          <div id="ble-list" class="ble-list">
+            <div class="empty-ble">正在查找附近设备…</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="./device.js"></script>
+  <script src="./settings.js"></script>
+</body>
+</html>

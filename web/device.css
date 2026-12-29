@@ -1,0 +1,53 @@
+.device-pane { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; color:#16191e; text-align:left; font-size:14px; line-height:1.45; --device-blue:#0a59f7 }
+.device-pane .device-box { background:#fff; padding:17px 22px; border-radius:22px; overflow:hidden }
+.device-pane h3 { margin:0; font-size:16px; font-weight:600 }
+.device-pane .device-hero { background:linear-gradient(120deg,#fff 8%,#f3f8ff 96%); padding-top:12px; padding-bottom:22px }
+.device-identity,.device-row { display:flex; justify-content:space-between; align-items:center; gap:10px }
+.device-identity { min-height:102px }
+.device-identity > div { min-width:0 }
+.device-identity img { width:40%; max-width:210px; height:auto; flex:none; user-select:none }
+.device-identity #detail-name { white-space:nowrap; font-size:23px; letter-spacing:-.6px; font-weight:650; overflow:hidden; text-overflow:ellipsis }
+.device-pane #detail-status { color:#626c7c; font-size:13px; margin:5px 0 0 }
+#detail-status::before { content:""; background:#abb4c0; height:7px; width:7px; border-radius:50%; display:inline-block; margin-right:7px; vertical-align:2px }
+#detail-status.live::before { background:#25b66f }
+.device-powers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9%; padding-top:11px }
+.device-powers span { display:block; color:#616774; font-size:12px }
+.device-powers strong { display:block; font-weight:600; font-size:19px; letter-spacing:-.25px; margin:2px 0 6px; font-variant-numeric:tabular-nums }
+.device-powers i,.device-powers b { height:5px; border-radius:5px; display:block; background:#e6ebf1 }
+.device-powers b { width:0; background:#56c742; transition:width .25s }
+.device-powers strong.charging::after { content:""; display:inline-block; margin-left:5px; width:9px; height:14px; background:#33b74d; clip-path:polygon(70% 0,5% 55%,42% 55%,28% 100%,100% 39%,59% 39%) }
+.device-pane button { font-family:inherit; border:0; color:inherit; background:none; cursor:pointer }
+.device-pane button:focus-visible { outline:2px solid var(--device-blue); outline-offset:2px }
+.device-pane #noise { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:5px;
+  margin-top:13px; background:#f2f4f8; border-radius:19px }
+.device-pane #noise button { font-size:14px; padding:11px 3px; border-radius:15px; color:#424853;
+  display:flex; justify-content:center; gap:9px; align-items:center; transition:background .15s }
+.device-pane #noise button:hover:enabled { background:#ffffffaa }
+.device-pane #noise button.active { background:white; color:var(--device-blue); box-shadow:0 2px 7px #16294d0e; font-weight:600 }
+.device-pane #noise button:disabled { opacity:.5; cursor:default }
+.device-pane button svg { stroke:currentColor; stroke-width:1.7; fill:none; stroke-linejoin:round; stroke-linecap:round; width:24px; height:24px }
+#noise-note { min-width:0; color:#68717f; font-size:12px; text-align:right }
+#detail-manage { color:var(--device-blue); font-size:13px; display:flex; align-items:center; gap:2px }
+#detail-manage svg { width:15px; height:15px }
+#live-devices { font-size:13px; color:#626c7c; margin:11px 0 0; white-space:pre-line; overflow-wrap:anywhere; line-height:1.85 }
+.device-firmware { margin-top:12px; padding-top:12px; border-top:1px solid #eef0f4; font-size:13px }
+#detail-firmware { color:#626c7c; overflow-wrap:anywhere; text-align:right }
+@media(max-width:500px) {
+  .device-pane { gap:10px }
+  .device-pane .device-box { padding:14px 16px; border-radius:20px }
+  .device-identity { min-height:76px }
+  .device-identity #detail-name { font-size:20px }
+  .device-pane #detail-status { font-size:12px }
+  .device-pane #noise button { gap:5px; font-size:13px }
+  .device-pane #noise svg { width:20px; height:20px }
+}
+@media(prefers-reduced-motion:reduce){.device-powers b,.device-pane #noise button { transition:none }}
+.device-pane .device-powers {grid-template-columns:repeat(var(--parts,3),minmax(0,1fr));gap:12px;padding-top:16px}
+.device-pane .device-powers>div {border-radius:15px;padding:12px 14px;background:#ecf2fbad}
+.device-pane .device-powers strong {font-size:22px;margin-bottom:9px;line-height:1.3}
+.device-powers i {background:#d9e2f0}
+.device-powers b {transition:width .28s ease,background .18s}
+.device-pane .device-identity {flex-wrap:nowrap}
+.device-pane .device-identity>div {flex:1}
+#detail-name{line-height:1.35}
+@media(prefers-reduced-motion:reduce){.device-powers b{transition:none}}
