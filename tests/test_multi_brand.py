@@ -298,7 +298,11 @@ class TestMultiBrandCoexistenceMonitor(unittest.TestCase):
         self.assertEqual(len(self.triggers), 0)
         self.assertEqual(self.mon.get_snapshot()["brand"], "huawei")
 
-        # 3. Xiaomi Redmi Buds 5 Pro lid opens nearby (0xFD2D + 0x038F) -> auto-switches & triggers!
+        # 3. Xiaomi Redmi Buds 5 Pro lid opens nearby (0xFD2D + 0x038F) -> paired/close auto-switches & triggers!
+        self.mon._paired_devices = [
+            {"name": "HUAWEI FreeBuds 7i", "address": "AA:BB:CC:DD:EE:11", "brand": "huawei", "is_audio": True, "is_huawei": True},
+            {"name": "Redmi Buds 5 Pro", "address": "38:1C:4A:91:20:0F", "brand": "xiaomi", "is_audio": True, "is_huawei": False},
+        ]
         xm_fd2d = _make_xiaomi_fd2d(vid=0x2717, pid=0x506C, left=75, right=78, case=92, case_chg=False)
         xm_038f = _make_xiaomi_038f("38:1C:4A:91:20:0F", encrypted=False)
         xm_adv = _FakeAdv(
@@ -376,6 +380,42 @@ class TestMultiBrandCoexistenceMonitor(unittest.TestCase):
         self.mon._handle_ble_packet(_FakeBleArgs(0x1122334455AA, -50, bound_adv), _FakeDataReader)
         self.assertEqual(len(self.triggers), 1)
         self.assertEqual(self.triggers[0][0], "ble_lid_open")
+
+    def test_unpaired_macless_xiaomi_ble_never_corrupts_huawei_brand_or_mac(self):
+        # Start with Huawei FreeBuds 7i selected & disconnected
+        self.mon._watched_audio_meta["AA:BB:CC:DD:EE:11"] = ("HUAWEI FreeBuds 7i", "huawei")
+        self.mon._os_conn_states["AA:BB:CC:DD:EE:11"] = False
+        self.mon.select_device("HUAWEI FreeBuds 7i", "AA:BB:CC:DD:EE:11")
+        self.assertEqual(self.mon.get_snapshot()["brand"], "huawei")
+
+        # 1. Neighbor's unpaired MAC-less Xiaomi 0xFD2D at -64 dBm must NOT hijack snapshot or trigger
+        xm_fd2d = _make_xiaomi_fd2d(vid=0x2717, pid=0x506C, left=80, right=82, case=90)
+        macless_xm_adv = _FakeAdv(data_sections=[_FakeSection(0x16, b"\x2D\xFD" + xm_fd2d)])
+        self.mon._handle_ble_packet(_FakeBleArgs(0x778899AABBCC, -64, macless_xm_adv), _FakeDataReader)
+        snap = self.mon.get_snapshot()
+        self.assertEqual(snap["brand"], "huawei")
+        self.assertEqual(snap["mac"], "AA:BB:CC:DD:EE:11")
+        self.assertEqual(len(self.triggers), 0)
+
+        # 2. Very close (-48 dBm) unpaired MAC-less Xiaomi 0xFD2D while disconnected switches cleanly AND clears mac=""
+        self.mon._handle_ble_packet(_FakeBleArgs(0x778899AABBDD, -48, macless_xm_adv), _FakeDataReader)
+        snap_xm = self.mon.get_snapshot()
+        self.assertEqual(snap_xm["brand"], "xiaomi")
+        self.assertEqual(snap_xm["mac"], "")  # MUST NOT keep Huawei's MAC!
+
+        # 3. When Huawei FreeBuds 7i connects via Kernel HCI, brand & mac MUST restore cleanly to "huawei"!
+        self.mon._on_kernel_hci_event("AA:BB:CC:DD:EE:11", 1, True)
+        snap_hw = self.mon.get_snapshot()
+        self.assertEqual(snap_hw["brand"], "huawei")
+        self.assertEqual(snap_hw["mac"], "AA:BB:CC:DD:EE:11")
+        self.assertEqual(snap_hw["device_name"], "HUAWEI FreeBuds 7i")
+        self.assertTrue(snap_hw["os_connected"])
+
+        # 4. While Huawei is connected, even a -45 dBm unpaired Xiaomi 0xFD2D must NOT steal active session!
+        self.mon._handle_ble_packet(_FakeBleArgs(0x778899AABBEE, -45, macless_xm_adv), _FakeDataReader)
+        snap_still_hw = self.mon.get_snapshot()
+        self.assertEqual(snap_still_hw["brand"], "huawei")
+        self.assertEqual(snap_still_hw["mac"], "AA:BB:CC:DD:EE:11")
 
     def test_kernel_hci_instant_trigger_and_dedup(self):
         # Kernel HCI ACL connect fires immediately for watched audio device, ignores phone & LE

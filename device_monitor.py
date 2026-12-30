@@ -375,8 +375,13 @@ class DeviceMonitor:
         norm_mac = _normalize_mac(mac) if mac else ""
         cur_mac = self.snapshot.get("mac", "")
         cur_name = self.snapshot.get("device_name", "")
+        cur_brand = self.snapshot.get("brand", "")
         resolved_brand = brand or detect_device_brand(name or cur_name)
-        changed = bool(norm_mac and norm_mac != cur_mac) or (not norm_mac and name and name != cur_name)
+        changed = (
+            bool(norm_mac and norm_mac != cur_mac)
+            or (not norm_mac and bool(name and name != cur_name))
+            or (resolved_brand != cur_brand)
+        )
 
         if changed:
             self._spp.disconnect(notify=False)
@@ -390,6 +395,9 @@ class DeviceMonitor:
             self.snapshot["in_ear"] = None
             self.snapshot["software_ver"] = ""
             self.snapshot["dual_connect"] = []
+            if not norm_mac:
+                # Never carry over the previous device's Classic MAC to a MAC-less BLE device!
+                self.snapshot["mac"] = ""
             if not preserve_battery:
                 self.snapshot["battery"] = _empty_battery()
                 self.snapshot["battery_source"] = ""
@@ -669,7 +677,7 @@ class DeviceMonitor:
             if not is_active and not should_switch:
                 return
 
-            if should_switch and mac != active_mac:
+            if should_switch and (mac != active_mac or brand != self.snapshot.get("brand")):
                 keep_bat = (
                     brand == "xiaomi"
                     and self.snapshot.get("brand") == "xiaomi"
@@ -686,6 +694,10 @@ class DeviceMonitor:
             else:
                 self.snapshot["os_connected"] = is_conn
                 self.snapshot["connected"] = is_conn or self.snapshot["spp_connected"]
+                if mac:
+                    self.snapshot["mac"] = mac
+                if brand:
+                    self.snapshot["brand"] = brand
                 if name:
                     self.snapshot["device_name"] = name
                 if not is_conn:
@@ -1151,12 +1163,27 @@ class DeviceMonitor:
                 auto_switch = bool(trig_cfg.get("auto_switch_devices", True))
                 paired_macs = {d["address"]: d["name"] for d in self._paired_devices}
                 matches_active = bool(xm_mac and xm_mac == active_mac) or (
-                    self.snapshot.get("brand") == "xiaomi" and not xm_mac
+                    self.snapshot.get("brand") == "xiaomi" and not xm_mac and not active_mac
                 )
                 matches_paired = bool(xm_mac and xm_mac in paired_macs)
                 threshold = int(trig_cfg.get("ble_rssi_threshold", -68))
+                bound_sig_l = (trig_cfg.get("ble_bound_signature") or "").strip().upper()
+                bound_addr_l = (trig_cfg.get("ble_bound_address") or "").strip().upper()
+                matches_bound_l = bool((bound_addr_l and ble_addr == bound_addr_l) or (bound_sig_l and sig == bound_sig_l))
+                # Never let an unpaired, unbound nearby Xiaomi BLE packet hijack an active connected non-Xiaomi headset,
+                # and require close proximity (>= -58 dBm) for unpaired Xiaomi discovery to avoid neighbor bleed-through.
+                active_other_connected = bool(
+                    self.snapshot.get("brand") != "xiaomi"
+                    and (self.snapshot.get("os_connected") or self.snapshot.get("spp_connected"))
+                )
+                allow_unpaired_xm = (
+                    auto_switch
+                    and not active_other_connected
+                    and not bool(trig_cfg.get("ble_only_when_bound", False))
+                    and rssi >= max(threshold, -58)
+                )
 
-                if matches_active or (auto_switch and (matches_paired or rssi >= threshold)):
+                if matches_active or matches_bound_l or (auto_switch and matches_paired) or allow_unpaired_xm:
                     xm_name = paired_macs.get(xm_mac) or xiaomi_fc["model_name"]
                     if not matches_active:
                         self._switch_active_device_locked(
@@ -1222,7 +1249,18 @@ class DeviceMonitor:
             with self._lock:
                 selected_mac = _normalize_mac(self.get_config().get("device", {}).get("address", ""))
                 paired_macs = {d["address"] for d in self._paired_devices}
-            allowed = auto_switch or (xm_mac and xm_mac == selected_mac) or (bound_addr and ble_addr == bound_addr) or (bound_sig and sig == bound_sig)
+                other_connected = bool(
+                    self.snapshot.get("brand") != "xiaomi"
+                    and (self.snapshot.get("os_connected") or self.snapshot.get("spp_connected"))
+                )
+            is_paired_or_bound = bool(
+                (xm_mac and (xm_mac == selected_mac or xm_mac in paired_macs))
+                or (bound_addr and ble_addr == bound_addr)
+                or (bound_sig and sig == bound_sig)
+            )
+            allowed = is_paired_or_bound or (
+                auto_switch and not only_when_bound and not other_connected and rssi >= max(threshold, -58)
+            )
             if allowed and (is_reappear or payload_changed or (xm_mac in paired_macs and not is_steady_ambient)):
                 should_trigger = True
         elif bound_sig or bound_addr:
